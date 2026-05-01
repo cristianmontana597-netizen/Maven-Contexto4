@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1" fx:controller="co.edu.poli.Contexto4Visual.SecondaryController">
+<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="co.edu.poli.Contexto4Visual.Crear">
     <children>
         <AnchorPane id="subMenuCreacion" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="263.0" prefWidth="385.0">
             <children>
@@ -16,11 +16,11 @@
                 <TextField fx:id="crearPeso" layoutX="207.0" layoutY="82.0" prefHeight="35.0" prefWidth="150.0" promptText="Peso" />
                 <TextField fx:id="crearAltura" layoutX="118.0" layoutY="140.0" prefHeight="35.0" prefWidth="150.0" promptText="Altura" />
                 
-                <Button id="subMenuCrear" layoutX="118.0" layoutY="207.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="150.0" style="-fx-background-color: #00D100;" text="Crear" textFill="WHITE" />
+                <Button id="subMenuCrear" layoutX="118.0" layoutY="207.0" mnemonicParsing="false" onAction="#handleCrear" prefHeight="35.0" prefWidth="150.0" style="-fx-background-color: #00D100;" text="Crear" textFill="WHITE" />
             </children>
         </AnchorPane>
         
-        <Button onAction="#switchToPrimary" text="Regresar a Principal" />
+        <Button text="Regresar a Principal" />
     </children>
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />

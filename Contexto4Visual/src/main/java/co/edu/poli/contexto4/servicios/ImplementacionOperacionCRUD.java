@@ -16,7 +16,7 @@ public class ImplementacionOperacionCRUD implements OperacionCRUD, OperacionArch
     /** * Arreglo principal que actúa como base de datos volátil en memoria.
      * Inicializado con un tamaño de 2 para demostrar la capacidad de expansión.
      */
-    private Persona[] baseDeDatos = new Persona[2];
+    private static Persona[] baseDeDatos = new Persona[2];
     
     /**
      * Inserta una nueva persona en el arreglo. 

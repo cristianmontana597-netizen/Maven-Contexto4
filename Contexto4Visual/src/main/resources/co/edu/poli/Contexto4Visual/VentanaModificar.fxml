@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane id="ventana3" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0" prefWidth="385.0" style="-fx-background-color: #E0E0D6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane id="ventana3" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="330.0" prefWidth="385.0" style="-fx-background-color: #E0E0D6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="co.edu.poli.Contexto4Visual.Modificar">
    <children>
-      <TextField id="modificarPeso" layoutX="20.0" layoutY="142.0" prefHeight="35.0" prefWidth="150.0" promptText="Nueva Edad" />
-      <TextField id="modificarAltura" layoutX="24.0" layoutY="40.0" promptText="Nuevo Nombre" />
-      <TextField id="modificarTiempoUso" layoutX="23.0" layoutY="92.0" promptText="Nuevo Peso" />
-      <Button id="submenuModificar" layoutX="118.0" layoutY="188.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="150.0" style="-fx-background-color: #00D111;" text="Modificar" />
-      <TextField layoutX="204.0" layoutY="79.0" promptText="ID a modificar" />
-      <Button layoutX="252.0" layoutY="118.0" mnemonicParsing="false" text="Buscar" />
+      <TextField id="modificarPeso" fx:id="txtNuevaEdad" layoutX="20.0" layoutY="142.0" prefHeight="35.0" prefWidth="150.0" promptText="Nueva Edad" />
+      <TextField id="modificarAltura" fx:id="txtNuevoNombre" layoutX="24.0" layoutY="40.0" promptText="Nuevo Nombre" />
+      <TextField id="modificarTiempoUso" fx:id="txtNuevoPeso" layoutX="23.0" layoutY="92.0" promptText="Nuevo Peso" />
+      <Button id="submenuModificar" layoutX="118.0" layoutY="188.0" mnemonicParsing="false" onAction="#handleModificar" prefHeight="35.0" prefWidth="150.0" style="-fx-background-color: #00D111;" text="Modificar" />
+      <TextField fx:id="txtIdModificar" layoutX="204.0" layoutY="79.0" promptText="ID a modificar" />
+      <Button layoutX="252.0" layoutY="118.0" mnemonicParsing="false" onAction="#handleBuscar" text="Buscar" />
+      <TextArea fx:id="txtResultadoModificar" layoutX="93.0" layoutY="236.0" prefHeight="80.0" prefWidth="200.0" />
    </children>
 </AnchorPane>

@@ -16,75 +16,133 @@ public class PrimaryController {
     @FXML
     private TextArea txtAreaSalida;
 
+    // Se instancia el gestor que contiene la lógica de negocio
     private ImplementacionOperacionCRUD gestor = new ImplementacionOperacionCRUD();
+
+    // --- MÉTODOS DE PERSISTENCIA (ARCHIVOS) ---
+
+ // --- MÉTODOS DE PERSISTENCIA (ARCHIVOS) ---
 
     @FXML
     private void onGuardar() {
+        ImplementacionOperacionCRUD crud = new ImplementacionOperacionCRUD();
+        
         try {
-            Persona[] lista = gestor.leerTodo();
-            String mensaje = ((OperacionArchivo) gestor).serializar(lista, "", "tripulacion.bin");
-            txtAreaSalida.setText("SISTEMA:\n" + mensaje);
+            // Se utiliza el método que ya tienes programado
+            String mensaje = crud.serializar(gestor.leerTodo(), "", "tripulacion.bin");
+            txtAreaSalida.setText(mensaje);
         } catch (Exception e) {
-            txtAreaSalida.setText("Error al guardar: " + e.getMessage());
+            txtAreaSalida.setText("ERROR al guardar el archivo: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     @FXML
     private void onCargar() {
+        ImplementacionOperacionCRUD crud = new ImplementacionOperacionCRUD();
+        
         try {
-            Persona[] datos = ((OperacionArchivo) gestor).deserializar("", "tripulacion.bin");
-            if (datos != null) txtAreaSalida.setText("SISTEMA:\nDatos cargados con éxito.");
+            // 1. Deserializamos el archivo
+            co.edu.poli.contexto4.modelo.Persona[] recuperados = crud.deserializar("", "tripulacion.bin");
+            
+            if (recuperados != null) {
+                // 2. Obtenemos la referencia de la lista actual en memoria
+                co.edu.poli.contexto4.modelo.Persona[] listaMemoria = gestor.leerTodo();
+                
+                // 3. Limpiamos la memoria y copiamos los datos recuperados
+                // Asumiendo que ambas listas tienen el mismo tamaño máximo
+                for (int i = 0; i < listaMemoria.length; i++) {
+                    listaMemoria[i] = null; // Limpiamos la posición
+                }
+                for (int i = 0; i < recuperados.length; i++) {
+                    if (recuperados[i] != null) {
+                        listaMemoria[i] = recuperados[i];
+                    }
+                }
+                
+                // 4. Formateamos la salida para el TextArea
+                StringBuilder sb = new StringBuilder("--- LISTADO DE TRIPULACIÓN (Cargado) ---\n");
+                for (co.edu.poli.contexto4.modelo.Persona p : recuperados) {
+                    if (p != null) {
+                        sb.append(p.toString()).append("\n");
+                    }
+                }
+                
+                txtAreaSalida.setText(sb.toString());
+            } else {
+                txtAreaSalida.setText("SISTEMA: El archivo está vacío o no contiene datos válidos.");
+            }
         } catch (Exception e) {
-            txtAreaSalida.setText("Error al cargar: " + e.getMessage());
+            txtAreaSalida.setText("ERROR al cargar el archivo: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
+    // --- MÉTODOS DE VISUALIZACIÓN ---
+
     @FXML
     private void onMostrar() {
-        mostrarEnPantalla("--- VISTA RÁPIDA ---");
+        // Muestra una vista rápida (puedes limitarlo si tu gestor lo permite)
+        mostrarEnPantalla("--- VISTA RÁPIDA DE REGISTROS ---");
     }
 
     @FXML
     private void onMostrarTodos() {
-        mostrarEnPantalla("--- LISTADO COMPLETO ---");
-    }
+        Persona[] lista = gestor.leerTodo();
+        
+        if (lista == null || lista[0] == null) {
+            txtAreaSalida.setText("SISTEMA: La lista está vacía en memoria.");
+            return;
+        }
 
+        StringBuilder sb = new StringBuilder("--- LISTADO ACTUAL ---\n");
+        for (Persona p : lista) {
+            if (p != null) sb.append(p.toString()).append("\n----------------\n");
+        }
+        txtAreaSalida.setText(sb.toString());
+    }
     private void mostrarEnPantalla(String titulo) {
         Persona[] lista = gestor.leerTodo();
+        if (lista == null || lista.length == 0) {
+            txtAreaSalida.setText(titulo + "\nNo hay datos registrados.");
+            return;
+        }
+
         StringBuilder sb = new StringBuilder(titulo + "\n");
+        sb.append("========================================\n");
         for (Persona p : lista) {
-            if (p != null) sb.append(p.toString()).append("\n");
+            if (p != null) {
+                sb.append(p.toString()).append("\n");
+                sb.append("----------------------------------------\n");
+            }
         }
         txtAreaSalida.setText(sb.toString());
     }
 
-    // --- NAVEGACIÓN CORREGIDA ---
+    // --- NAVEGACIÓN ENTRE VENTANAS ---
 
     @FXML
     private void onCrear() {
-        // Asegúrate de que el archivo se llame "Crear.fxml" con C mayúscula
         cambiarEscena("Crear.fxml", "Registrar Nuevo Astronauta");
     }
 
     @FXML
     private void onModificar() {
-        cambiarEscena("VentanaModificar.fxml", "Modificar Registro");
+        cambiarEscena("/co/edu/poli/Contexto4Visual/VentanaModificar.fxml", "Modificar Tripulación");
     }
-
     @FXML
     private void onEliminar() {
-        // En tu carpeta el archivo empieza con 'v' minúscula
         cambiarEscena("ventanaEliminar.fxml", "Eliminar Registro");
     }
 
     @FXML
     private void onAbrirBuscar() {
-        cambiarEscena("VentanaBuscar.fxml", "Buscar Astronauta");
+       
+        cambiarEscena("/co/edu/poli/Contexto4Visual/Buscar.fxml", "Buscador de Tripulación");
     }
 
     private void cambiarEscena(String fxml, String titulo) {
         try {
-            // Intenta cargar el archivo directamente desde el classpath de la clase
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxml));
             Parent root = loader.load();
             
@@ -96,12 +154,13 @@ public class PrimaryController {
             stage.setScene(new Scene(root));
             stage.setTitle(titulo);
             
-            // Refrescar al cerrar
+            // CRÍTICO: Al cerrar cualquier ventana secundaria, 
+            // se ejecuta onMostrarTodos() para ver los cambios de inmediato.
             stage.setOnHiding(event -> onMostrarTodos());
+            
             stage.show();
             
         } catch (Exception e) {
-            // Esto te dirá en la consola exactamente qué falló (si fue el archivo o el controlador)
             txtAreaSalida.setText("ERROR: No se pudo cargar " + fxml);
             System.err.println("Error detallado al cargar FXML:");
             e.printStackTrace();
